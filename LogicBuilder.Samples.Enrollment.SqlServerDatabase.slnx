@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/infra/" />
+  <Folder Name="/src/">
+    <Project Path="Enrollment.BSL.AutoMapperProfiles/Enrollment.BSL.AutoMapperProfiles.csproj" />
+    <Project Path="Enrollment.Contexts/Enrollment.Contexts.csproj" />
+    <Project Path="Enrollment.Data/Enrollment.Data.csproj" />
+    <Project Path="Enrollment.Domain/Enrollment.Domain.csproj" />
+    <Project Path="Enrollment.Repositories/Enrollment.Repositories.csproj" />
+    <Project Path="Enrollment.Stores/Enrollment.Stores.csproj" />
+    <Project Path="LogicBuilder.Samples.Enrollment.SqlServerDatabase/LogicBuilder.Samples.Enrollment.SqlServerDatabase.csproj" />
+  </Folder>
+  <Folder Name="/_Solution Items/" />
+</Solution>

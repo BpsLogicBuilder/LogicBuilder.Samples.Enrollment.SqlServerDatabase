@@ -1,0 +1,13 @@
+$rg = ""
+$adminPassword = ""
+$databaseName = ""
+$armDeployerName = ""
+$armDeployerPrincipalId = ""
+
+az deployment group create --resource-group $rg --template-file infrastructure/sql-server.bicep --parameters sqlAdminPassword="$adminPassword" armDeployerLoginName="$armDeployerName" armDeployerObjectId="$armDeployerPrincipalId" databaseName="$databaseName"
+
+$serverName = ""
+
+$env:ConnectionStrings__DefaultConnection = "Server=tcp:${serverName}.database.windows.net,1433;Initial Catalog=${databaseName};Persist Security Info=False;User ID=sqladmin;Password=${adminPassword};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+
+dotnet run --project LogicBuilder.Samples.Enrollment.SqlServerDatabase/LogicBuilder.Samples.Enrollment.SqlServerDatabase.csproj --configuration Release

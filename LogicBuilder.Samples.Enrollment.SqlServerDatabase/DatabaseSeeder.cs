@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 
@@ -19,7 +18,7 @@ namespace LogicBuilder.Samples.Enrollment.SqlServerDatabase
                 return;//database has been seeded
 
             XmlDocument xDoc = new();
-            xDoc.Load(Path.Combine(Directory.GetCurrentDirectory(), "DropDowns.xml"));
+            xDoc.Load(Path.Combine(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location)!, "DropDowns.xml"));
 
             IList<LookUpsModel> lookUps = [.. xDoc.SelectNodes("//list")!//list node exists in DropDowns.xml
                 .OfType<XmlElement>()

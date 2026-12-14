@@ -1,5 +1,8 @@
 <Solution>
-  <Folder Name="/infra/" />
+  <Folder Name="/infra/">
+    <File Path="infrastructure/BicepCLI_Steps.txt" />
+    <File Path="infrastructure/sql-server.bicep" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="Enrollment.BSL.AutoMapperProfiles/Enrollment.BSL.AutoMapperProfiles.csproj" />
     <Project Path="Enrollment.Contexts/Enrollment.Contexts.csproj" />
@@ -9,5 +12,10 @@
     <Project Path="Enrollment.Stores/Enrollment.Stores.csproj" />
     <Project Path="LogicBuilder.Samples.Enrollment.SqlServerDatabase/LogicBuilder.Samples.Enrollment.SqlServerDatabase.csproj" />
   </Folder>
-  <Folder Name="/_Solution Items/" />
+  <Folder Name="/_Solution Items/">
+    <File Path=".github/workflows/cd.yml" />
+    <File Path=".github/workflows/check-for-ab-number.yml" />
+    <File Path="CHANGELOG.md" />
+    <File Path="README.md" />
+  </Folder>
 </Solution>

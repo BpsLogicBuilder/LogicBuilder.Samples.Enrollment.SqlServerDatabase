@@ -13,6 +13,7 @@
     <Project Path="LogicBuilder.Samples.Enrollment.SqlServerDatabase/LogicBuilder.Samples.Enrollment.SqlServerDatabase.csproj" />
   </Folder>
   <Folder Name="/_Solution Items/">
+    <File Path=".github/workflows/cd-reusable.yml" />
     <File Path=".github/workflows/cd.yml" />
     <File Path=".github/workflows/check-for-ab-number.yml" />
     <File Path="CHANGELOG.md" />

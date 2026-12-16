@@ -1,0 +1,105 @@
+name: Reusable Enrollment Database Deployment
+
+on:
+  workflow_call:
+    inputs:
+      database_ref:
+        type: string
+        description: 'Database repository branch, tag, or commit SHA'
+        required: true
+    secrets:
+      DATABASE_REPO_TOKEN:
+        required: true
+      ENROLLMENT_SQL_ADMIN_PASSWORD:
+        required: true
+      ARM_DEPLOYER_CLIENT_ID:
+        required: true
+      AZURE_TENANT_ID:
+        required: true
+      AZURE_SUBSCRIPTION_ID:
+        required: true
+      AZURE_RG_ENROLLMENT:
+        required: true
+      ARM_DEPLOYER_NAME:
+        required: true
+      ARM_DEPLOYER_OBJECT_ID:
+        required: true
+
+env:
+  DOTNET_VERSION: "11.0.x"
+  NODE_VERSION: "22.x"
+  PROJECT_NAME: "LogicBuilder.Samples.Enrollment.SqlServerDatabase"
+
+jobs:
+  deploy-database:
+    name: Deploy Database
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'BpsLogicBuilder'
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+
+    - name: Checkout database repository
+      uses: actions/checkout@v6
+      with:
+        repository: BpsLogicBuilder/LogicBuilder.Samples.Enrollment.SqlServerDatabase
+        ref: ${{ inputs.database_ref }}
+        token: ${{ secrets.DATABASE_REPO_TOKEN }}
+        persist-credentials: false
+
+    - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5
+      with:
+        client-id: ${{ secrets.ARM_DEPLOYER_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    - name: Deploy Database Infrastructure
+      id: bicep
+      uses: azure/arm-deploy@65ae74fb7aec7c680c88ef456811f353adae4d06
+      env:
+        RESOURCE_GROUP: ${{ secrets.AZURE_RG_ENROLLMENT }}
+        SQL_ADMIN_PASSOWRD: ${{ secrets.ENROLLMENT_SQL_ADMIN_PASSWORD }}
+        ARM_DEPLOYER_NAME: ${{ secrets.ARM_DEPLOYER_NAME }}
+        ARM_DEPLOYER_OBJECT_ID: ${{ secrets.ARM_DEPLOYER_OBJECT_ID }}
+      with:
+        scope: resourcegroup
+        subscriptionId: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        resourceGroupName: ${{ env.RESOURCE_GROUP}}
+        parameters: sqlAdminPassword=${{ env.SQL_ADMIN_PASSOWRD }} armDeployerLoginName=${{ env.ARM_DEPLOYER_NAME }} armDeployerObjectId=${{ env.ARM_DEPLOYER_OBJECT_ID}}
+        template: ./infrastructure/sql-server.bicep
+        failOnStdErr: false
+
+    - name: Add GitHub Runner IP to SQL Firewall
+      env:
+        RESOURCE_GROUP: ${{ secrets.AZURE_RG_ENROLLMENT }}
+      run: |
+        RUNNER_IP=$(curl -4 -s -f https://api.ipify.org)
+        echo "RUNNER_IP=$RUNNER_IP" >> $GITHUB_ENV
+        az sql server firewall-rule create \
+          --resource-group ${{ env.RESOURCE_GROUP}} \
+          --server ${{ steps.bicep.outputs.sqlServerName }} \
+          --name "GitHubRunner-${{ github.run_id }}" \
+          --start-ip-address $RUNNER_IP \
+          --end-ip-address $RUNNER_IP
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+        
+    - name: Run EF Core Migrate and Seed
+      env:
+        ConnectionStrings__DefaultConnection: "Server=tcp:${{ steps.bicep.outputs.sqlServerName }}.database.windows.net,1433;Initial Catalog=${{ steps.bicep.outputs.sqlDatabaseName }};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication=Active Directory Default;"
+      run: |
+        dotnet run --project "${{ format('{0}/{0}.csproj', env.PROJECT_NAME) }}" --configuration Release
+
+    - name: Remove GitHub Runner IP from SQL Firewall
+      if: always()
+      env:
+        RESOURCE_GROUP: ${{ secrets.AZURE_RG_ENROLLMENT }}
+      run: |
+        az sql server firewall-rule delete \
+          --resource-group ${{ env.RESOURCE_GROUP}} \
+          --server ${{ steps.bicep.outputs.sqlServerName }} \
+          --name "GitHubRunner-${{ github.run_id }}" || true

@@ -5,7 +5,6 @@ on: [workflow_dispatch]
 env:
   DOTNET_VERSION: "11.0.x"
   NODE_VERSION: "22.x"
-  PROJECT_NAME: "LogicBuilder.Samples.Enrollment.SqlServerDatabase"
 
 jobs:
   deploy-database:
@@ -18,7 +17,6 @@ jobs:
     with:
       database_ref: master
     secrets:
-      DATABASE_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ENROLLMENT_SQL_ADMIN_PASSWORD: ${{ secrets.ENROLLMENT_SQL_ADMIN_PASSWORD }}
       ARM_DEPLOYER_CLIENT_ID: ${{ secrets.ARM_DEPLOYER_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}

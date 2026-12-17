@@ -8,8 +8,6 @@ on:
         description: 'Database repository branch, tag, or commit SHA'
         required: true
     secrets:
-      DATABASE_REPO_TOKEN:
-        required: true
       ENROLLMENT_SQL_ADMIN_PASSWORD:
         required: true
       ARM_DEPLOYER_CLIENT_ID:
@@ -29,6 +27,7 @@ env:
   DOTNET_VERSION: "11.0.x"
   NODE_VERSION: "22.x"
   PROJECT_NAME: "LogicBuilder.Samples.Enrollment.SqlServerDatabase"
+  REPOSITORY_NAME: "LogicBuilder.Samples.Enrollment.SqlServerDatabase"
 
 jobs:
   deploy-database:
@@ -40,12 +39,21 @@ jobs:
       contents: read
     steps:
 
+    - name: Generate Database App Token
+      id: repo-access-app-token
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ secrets.CROSS_REPO_ACCESS_APP_CLIENT_ID }}
+        private-key: ${{ secrets.CROSS_REPO_ACCESS_APP_PRIVATE_KEY }}
+        owner: ${{ github.repository_owner }}
+        repositories: "${{ env.REPOSITORY_NAME }}"
+
     - name: Checkout database repository
       uses: actions/checkout@v6
       with:
-        repository: BpsLogicBuilder/LogicBuilder.Samples.Enrollment.SqlServerDatabase
+        repository: "${{ format('{0}/{1}', github.repository_owner, env.REPOSITORY_NAME) }}"
         ref: ${{ inputs.database_ref }}
-        token: ${{ secrets.DATABASE_REPO_TOKEN }}
+        token: ${{ steps.repo-access-app-token.outputs.token }}
         persist-credentials: false
 
     - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5

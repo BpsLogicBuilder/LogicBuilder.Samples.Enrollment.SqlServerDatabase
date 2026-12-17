@@ -8,6 +8,10 @@ on:
         description: 'Database repository branch, tag, or commit SHA'
         required: true
     secrets:
+      CROSS_REPO_ACCESS_APP_CLIENT_ID:
+        required: true
+      CROSS_REPO_ACCESS_APP_PRIVATE_KEY:
+        required: true
       ENROLLMENT_SQL_ADMIN_PASSWORD:
         required: true
       ARM_DEPLOYER_CLIENT_ID:

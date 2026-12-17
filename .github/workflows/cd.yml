@@ -17,6 +17,8 @@ jobs:
     with:
       database_ref: master
     secrets:
+      CROSS_REPO_ACCESS_APP_CLIENT_ID: ${{ secrets.CROSS_REPO_ACCESS_APP_CLIENT_ID }}
+      CROSS_REPO_ACCESS_APP_PRIVATE_KEY: ${{ secrets.CROSS_REPO_ACCESS_APP_PRIVATE_KEY }}
       ENROLLMENT_SQL_ADMIN_PASSWORD: ${{ secrets.ENROLLMENT_SQL_ADMIN_PASSWORD }}
       ARM_DEPLOYER_CLIENT_ID: ${{ secrets.ARM_DEPLOYER_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
